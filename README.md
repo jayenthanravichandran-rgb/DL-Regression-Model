@@ -45,27 +45,108 @@ Use the trained model to predict  for a new input value .
 ### Register Number:
 
 ```python
+import torch
+import torch.nn as nn  # Neural network module
+import matplotlib.pyplot as plt  # For plotting
+
+#  Generate Input Data (X) and Output Data (y)
+torch.manual_seed(71)  # For reproducibility
+X = torch.linspace(1, 50, 50).reshape(-1, 1)
+e = torch.randint(-8, 9, (50, 1), dtype=torch.float)
+y = 2 * X + 1 + e
+
+
+
+# Plot the original data
+plt.scatter(X, y, color='red')
+plt.xlabel('x')
+plt.ylabel('y')
+plt.title('Generated Data for Linear Regression')
+plt.show()
+
+
+# Define the Linear Model Class
 class Model(nn.Module):
     def __init__(self, in_features, out_features):
         super().__init__()
-        #Include your code here
+        self.linear = nn.Linear(in_features, out_features)
 
 
+    def forward(self, x):
+       return self.linear(x)
 
-# Initialize the Model, Loss Function, and Optimizer
+# Initialize the Model
+torch.manual_seed(59)  # Ensure same initial weights
+model = Model(1, 1)
+
+# Print Initial Weights and Bias
+initial_weight = model.linear.weight.item()
+initial_bias = model.linear.bias.item()
+print("\nName: ")
+print("Register No: ")
+print(f'Initial Weight: {initial_weight:.8f}, Initial Bias: {initial_bias:.8f}\n')
+
+# Define Loss Function & Optimizer
+criterion = nn.MSELoss()  # Also known as loss_function in some contexts
+optimizer = torch.optim.SGD(model.parameters(), lr=0.001)
+
+# Train the Model
+epochs = 100
+losses = []
+
+for epoch in range(1, epochs + 1):  # Loop over epochs
+    y_pred = model(X)
+    loss = criterion(y_pred, y)
+
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+    losses.append(loss.item())
+
+
+    # Print loss, weight, and bias for EVERY epoch
+    print(f'epoch: {epoch:2}  loss: {loss.item():10.8f}  '
+          f'weight: {model.linear.weight.item():10.8f}  '
+          f'bias: {model.linear.bias.item():10.8f}')
+
+# Final Weights & Bias
+final_weight = model.linear.weight.item()
+final_bias = model.linear.bias.item()
+print("\nName: ")
+print("Register No: ")
+print(f'\nFinal Weight: {final_weight:.8f}, Final Bias: {final_bias:.8f}')
+
+
+#  Best-Fit Line Calculation
+x1 = torch.tensor([X.min().item(), X.max().item()]) # Find min and max values of X
+y1 = x1 * final_weight + final_bias # Compute corresponding y-values using trained model
+
+# Plot Original Data & Best-Fit Line
+plt.scatter(X, y, label="Original Data")
+plt.plot(x1, y1, 'r', label="Best-Fit Line")
+plt.xlabel('x')
+plt.ylabel('y')
+plt.title('Trained Model: Best-Fit Line')
+plt.legend()
+plt.show()
+
+# Prediction for x = 120
+x_new = torch.tensor([[120.0]])  # New input as a tensor
+y_new_pred = model(x_new).item()  # Predict using trained model
+print("\nName: ")
+print("Register No: ")
+print(f"\nPrediction for x = 120: {y_new_pred:.8f}")
 
 ```
 
-### Dataset Information
-Include screenshot of the generated data
 
 ### OUTPUT
-Training Loss Vs Iteration Plot
-Best Fit line plot
-Include your plot here
+<img width="571" height="455" alt="image" src="https://github.com/user-attachments/assets/fce3a20d-a7c3-413d-8642-900db76feb2b" />
+<img width="580" height="455" alt="image" src="https://github.com/user-attachments/assets/2b5fa67e-92c0-4356-8689-682f7de2dc63" />
+<img width="571" height="455" alt="image" src="https://github.com/user-attachments/assets/aeeae88c-162e-4931-8f11-4e67c3aa1f9e" />
 
-### New Sample Data Prediction
-Include your sample input and output here
+
 
 ## RESULT
 Thus, a neural network regression model was successfully developed and trained using PyTorch.
