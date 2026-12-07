@@ -40,9 +40,9 @@ Use the trained model to predict  for a new input value .
 
 ## PROGRAM
 
-### Name:
+### Name:JAYENTHAN.R
 
-### Register Number:
+### Register Number:212225240057
 
 ```python
 import torch
